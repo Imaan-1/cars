@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Journal dei Sogni · Dream Garage</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Caveat:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #fdfbf7;
+      --ink: #5c4a3e;
+      --ink-soft: #8a7366;
+      --accent: #c17b6b;
+      --blush: #e8b4a8;
+      --sage: #a8b5a0;
+      --cream: #f7f0e6;
+      --tape1: #e8d5c4;
+      --tape2: #d4e0d0;
+      --line: #e8dec9;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      background-color: var(--paper);
+      background-image: 
+        linear-gradient(transparent 95%, var(--line) 95%),
+        linear-gradient(90deg, transparent 0%, transparent 60px, #f0e4d8 60px, #f0e4d8 62px, transparent 62px);
+      background-size: 100% 2.4rem, 100% 100%;
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* Red margin line */
+    .margin-line {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 48px;
+      width: 2px;
+      background: linear-gradient(to bottom, transparent, #e6a8a8 5%, #e6a8a8 95%, transparent);
+      opacity: 0.45;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .notebook {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem 5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 3.5rem;
+      padding-top: 1rem;
+    }
+
+    .header-flowers {
+      font-size: 1.6rem;
+      letter-spacing: 0.6rem;
+      margin-bottom: 0.8rem;
+      opacity: 0.85;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.4rem, 6vw, 3.4rem);
+      font-weight: 600;
+      font-style: italic;
+      color: #946b5a;
+      display: inline-block;
+      background: rgba(255,255,255,0.55);
+      padding: 0.4rem 1.8rem;
+      border-radius: 2rem;
+      border: 1px solid var(--line);
+      box-shadow: 0 2px 12px rgba(180,165,150,0.12);
+      letter-spacing: 0.03em;
+    }
+
+    .subtitle {
+      margin-top: 0.9rem;
+      font-family: 'Caveat', cursive;
+      font-size: 1.45rem;
+      color: var(--ink-soft);
+      letter-spacing: 0.12em;
+    }
+
+    /* Entries */
+    .entries {
+      display: flex;
+      flex-direction: column;
+      gap: 3.2rem;
+    }
+
+    .entry {
+      position: relative;
+      background: #fffcf9;
+      border-radius: 1.1rem;
+      border: 1px solid #f0e8dc;
+      box-shadow: 0 6px 20px rgba(180,165,150,0.14);
+      padding: 1.4rem 1.5rem 1.6rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+      align-items: center;
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .entry:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(180,165,150,0.22);
+    }
+
+    /* Washi tape */
+    .tape {
+      position: absolute;
+      top: -11px;
+      left: 22%;
+      width: 68px;
+      height: 22px;
+      opacity: 0.92;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      z-index: 5;
+      border-radius: 2px;
+    }
+
+    .tape.even {
+      background: var(--tape1);
+      transform: rotate(2deg);
+    }
+
+    .tape.odd {
+      background: var(--tape2);
+      transform: rotate(-2.5deg);
+      left: 28%;
+    }
+
+    /* Photo frame */
+    .photo-wrap {
+      position: relative;
+    }
+
+    .photo-frame {
+      background: white;
+      padding: 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
+      transition: transform 0.4s ease;
+    }
+
+    .entry:nth-child(odd) .photo-frame {
+      transform: rotate(-1.4deg);
+    }
+
+    .entry:nth-child(even) .photo-frame {
+      transform: rotate(1.4deg);
+    }
+
+    .entry:hover .photo-frame {
+      transform: rotate(0deg);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 3px;
+      display: block;
+      background: #f4eee6;
+    }
+
+    /* Text side */
+    .text-side {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0.4rem 0.3rem 0.2rem;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+      color: #b09e93;
+      font-size: 0.85rem;
+    }
+
+    .divider hr {
+      flex: 0 0 40px;
+      border: none;
+      border-top: 1.5px dashed #d9cec4;
+    }
+
+    .car-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.55rem, 3.2vw, 2rem);
+      font-weight: 600;
+      color: #8a7266;
+      line-height: 1.2;
+      margin-bottom: 0.55rem;
+    }
+
+    .vibe {
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      color: #9c897f;
+      font-style: italic;
+      line-height: 1.35;
+      margin-bottom: 1.1rem;
+    }
+
+    .meta {
+      margin-top: auto;
+      padding-top: 0.85rem;
+      border-top: 1px solid #f0e8dc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: system-ui, sans-serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #bdafa5;
+    }
+
+    .meta .emoji {
+      font-size: 1.05rem;
+      letter-spacing: 0;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 3.5rem;
+      padding-bottom: 1.5rem;
+      font-size: 1.4rem;
+      color: #a69286;
+      opacity: 0.75;
+      letter-spacing: 0.4rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 720px) {
+      body {
+        background-image: linear-gradient(transparent 95%, var(--line) 95%);
+      }
+      .margin-line {
+        display: none;
+      }
+      .notebook {
+        padding: 2rem 1.1rem 3rem;
+      }
+      .entry {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+        padding: 1.2rem;
+      }
+      .tape {
+        left: 50%;
+        transform: translateX(-50%) rotate(1.5deg);
+      }
+      .tape.odd {
+        transform: translateX(-50%) rotate(-2deg);
+      }
+      .text-side {
+        text-align: center;
+      }
+      .divider {
+        justify-content: center;
+      }
+      .meta {
+        justify-content: center;
+        gap: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="margin-line"></div>
+
+  <div class="notebook">
+    <header>
+      <div class="header-flowers">🌷 🌿 🎀 🌿 🌷</div>
+      <h1>Car Journal</h1>
+      <p class="subtitle">~ dream garage collection ~</p>
+    </header>
+
+    <div class="entries">
+
+      <!-- 1. Ferrari Testarossa -->
+      <article class="entry">
+        <div class="tape even"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image0.jpeg" alt="Ferrari Testarossa" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">Ferrari F40</h2>
+          
+          <div class="meta">
+            
+            <span class="emoji">🕊️</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 2. Porsche 911 -->
+      <article class="entry">
+        <div class="tape odd"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image1.jpeg" alt="Porsche 911 GT3" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">Porsche 911 GT3</h2>
+          
+          <div class="meta">
+            
+            <span class="emoji">✨</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 3. Audi RS7 -->
+      <article class="entry">
+        <div class="tape even"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image2.jpeg" alt="Audi RS7 Sportback" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">Audi RS3</h2>
+          
+          <div class="meta">
+            
+            <span class="emoji">🕊️</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 4. VW Golf R -->
+      <article class="entry">
+        <div class="tape odd"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image3.jpeg" alt="Volkswagen Golf R" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">Golf R </h2>
+          
+          <div class="meta">
+            
+            <span class="emoji">✨</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 5. Mustang Fastback -->
+      <article class="entry">
+        <div class="tape even"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image4.jpeg" alt="Ford Mustang Fastback" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">Ford Mustang 1969</h2>
+      
+          <div class="meta">
+          
+            <span class="emoji">🕊️</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 6. Porsche 918 -->
+      <article class="entry">
+        <div class="tape odd"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image5.jpeg" alt="Porsche 918 Spyder" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">Porsche 918 Spyder</h2>
+      
+          <div class="meta">
+            
+            <span class="emoji">✨</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 7. Supra Mk4 -->
+      <article class="entry">
+        <div class="tape even"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image6.jpeg" alt="Toyota Supra Mk4" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">Toyota Supra </h2>
+          
+          <div class="meta">
+          
+            <span class="emoji">🕊️</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 8. Toyota 86 -->
+      <article class="entry">
+        <div class="tape odd"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image7.jpeg" alt="Toyota 86" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">Toyota 86</h2>
+
+          <div class="meta">
+            
+            <span class="emoji">✨</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 9. NSX-R & RX-7 -->
+      <article class="entry">
+        <div class="tape even"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image8.jpeg" alt="Honda NSX-R & Mazda RX-7" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">NSX-R & RX-7</h2>
+      
+          <div class="meta">
+            
+            <span class="emoji">🕊️</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 10. Supra Mk5 -->
+      <article class="entry">
+        <div class="tape odd"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image9.png" alt="Toyota Supra Mk5" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">Toyota Supra </h2>
+          
+          <div class="meta">
+            
+            <span class="emoji">✨</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 11. 1969 Mustang poster -->
+      <article class="entry">
+        <div class="tape even"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image10.jpeg" alt="1969 Ford Mustang" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">1969 Mustang</h2>
+          
+          <div class="meta">
+            
+            <span class="emoji">🕊️</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- 12. Mazda Miata -->
+      <article class="entry">
+        <div class="tape odd"></div>
+        <div class="photo-wrap">
+          <div class="photo-frame">
+            <img src="images/image11.jpeg" alt="Mazda MX-5 Miata" />
+          </div>
+        </div>
+        <div class="text-side">
+          <div class="divider"><span>❀</span><hr><span>❀</span></div>
+          <h2 class="car-name">Mazda Miata</h2>
+          
+          <div class="meta">
+          
+            <span class="emoji">✨</span>
+          </div>
+        </div>
+      </article>
+
+    </div>
+
+    <footer>✧ 🌸 ✧</footer>
+  </div>
+</body>
+</html>
